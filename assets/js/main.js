@@ -2,9 +2,6 @@
 (function () {
   'use strict';
 
-  var PHONE_DISPLAY = '(713) 955-2000';
-  var PHONE_TEL = '+17139552000';
-
   /* ---------------- Mobile nav ---------------- */
   var navToggle = document.querySelector('.nav-toggle');
   var mainNav = document.querySelector('.main-nav');
@@ -21,11 +18,11 @@
     });
   }
 
-  /* Mark current page in nav */
-  var here = location.pathname.split('/').pop() || 'index.html';
+  /* Mark current page in nav (works with .html paths locally and clean URLs on Vercel) */
+  var here = (location.pathname.split('/').pop() || 'index').replace(/\.html$/, '');
   document.querySelectorAll('.main-nav a:not(.nav-cta)').forEach(function (a) {
-    var href = (a.getAttribute('href') || '').split('#')[0];
-    if (href === here) a.setAttribute('aria-current', 'page');
+    var href = (a.getAttribute('href') || '').split('#')[0].replace(/\.html$/, '');
+    if (href && href === here) a.setAttribute('aria-current', 'page');
   });
 
   /* ---------------- Reveal on scroll ---------------- */
@@ -270,6 +267,14 @@
       if (topicField && topic) topicField.value = topic;
       var h = modalOverlay.querySelector('h2');
       if (h && topic) h.textContent = topic;
+      /* Business-topic CTAs get neutral copy instead of the pest-flavored default */
+      var isPestTopic = !topic || /pest|bug|lawn|ask|video/i.test(topic);
+      var msgLabel = modalOverlay.querySelector('label[for="lm-msg"]');
+      var msgField = modalOverlay.querySelector('#lm-msg');
+      if (msgLabel && msgField) {
+        msgLabel.textContent = isPestTopic ? "What's bugging you? (optional)" : 'How can we help? (optional)';
+        msgField.placeholder = isPestTopic ? 'e.g. Small black ants in the kitchen every morning…' : 'Tell us a bit about your inquiry…';
+      }
       var firstInput = modalOverlay.querySelector('.input');
       setTimeout(function () { if (firstInput) firstInput.focus(); }, 120);
     }
